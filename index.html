@@ -99,6 +99,10 @@ if (!QURILMA) {
 }
 
 // "Sirli so'z" tushganda chiqadigan iliq so'zlar. Xohlagancha o'zgartiring
+const FILIALLAR = ["1-filial", "2-filial"];
+// QR manzilidagi ?f=1 yoki ?f=2. Bo'lmasa, mijoz filialni o'zi tanlaydi
+let FILIAL = Number(new URLSearchParams(location.search).get("f"));
+if (!FILIALLAR[FILIAL - 1]) FILIAL = 0;
 const ICHIMLIK = /kofe|kap+uch?in|cap+uc|latte/i; // bular stakandan chiqadi
 const SOZLAR = ["Siz Dehkonchaning eng yaxshi mijozisiz!", "Bugun kuningiz kofedek xushbo‘y o‘tsin!", "Tabassumingiz bugungi eng yaxshi sovg‘a!"];
 
@@ -199,14 +203,24 @@ function keyingi(r) {
   p.textContent = "Keyingi urinish: " + qachon(r.qoldi);
   box.firstChild.append(p);
 }
+function filialTanla(olinmagan) {
+  box.innerHTML = '<div class="panel"><h2>Qaysi filialdasiz?</h2></div>';
+  FILIALLAR.forEach((nom, i) => {
+    const b = document.createElement("button");
+    b.textContent = nom;
+    b.onclick = () => { FILIAL = i + 1; baraban(false, olinmagan); };
+    box.firstChild.append(b);
+  });
+}
 function baraban(qayta, olinmagan) {
+  if (!FILIAL && !qayta) return filialTanla(olinmagan);
   box.innerHTML = '<h2>' + (qayta ? 'Yana bir imkoniyat!' : 'Omadingizni sinang') + '</h2>' + barabanSvg() + '<form id="f">' +
     (qayta ? '<p class="small" id="msg">Bu oxirgi urinishingiz. Omad!</p>' : '<label for="tel">Telefon raqamingiz</label><div class="tel"><b>+998</b><input id="tel" type="tel" inputmode="tel" autocomplete="tel-national" placeholder="90 123 45 67"></div>' +
     '<p class="small" id="msg">Bitta raqamga kuniga bitta urinish. Raqam faqat sovg‘ani berish uchun kerak.</p>') + '<button id="go">Aylantirish</button></form>';
   for (const o of olinmagan || []) {
     const p = document.createElement("p");
     p.className = "small xato";
-    p.textContent = "Olinmagan sovg‘angiz bor: " + o.sovga + ". Kodi: " + o.kod;
+    p.textContent = "Olinmagan sovg‘angiz bor: " + o.sovga + ". Kodi: " + o.kod + (o.filial ? " (" + o.filial + ")" : "");
     el("f").before(p);
   }
   const xato = m => { el("msg").textContent = m; el("msg").className = "small xato"; el("go").disabled = false; };
@@ -221,7 +235,7 @@ function baraban(qayta, olinmagan) {
     el("msg").className = "small";
     el("msg").textContent = "Omad tilaymiz...";
     let r;
-    try { r = await server({ amal: "aylantir", telefon: tel, qurilma: QURILMA }); }
+    try { r = await server({ amal: "aylantir", telefon: tel, qurilma: QURILMA, filial: FILIAL }); }
     catch (x) { return xato(sabab(x)); }
     if (r.holat === "RAQAM_XATO") return xato("Raqam noto‘g‘ri. Tekshirib, qayta yozing.");
     if (r.holat === "BAND") return xato("Bu raqam bilan o‘ynalgan. Yana urinish: " + qachon(r.qoldi));
@@ -245,10 +259,11 @@ function korsat(r, yangi) {
   const p = '<div class="panel' + (yangi ? ' yangi' : '') + '">';
   if (r.holat === "YUTDI") {
     box.innerHTML = p + '<div class="icon" id="i"></div><h2>Tabriklaymiz!</h2><p class="nima" id="t"></p><p class="kutyapti">Sizni Dehkonchada sovg‘angiz kutyapti!</p>' +
-      '<div class="ticket"><div class="code" id="k"></div><div class="small">Shu kodni skrinshot qiling va kassirga ko‘rsating</div></div></div>';
+      '<div class="ticket"><div class="code" id="k"></div><div class="small">Shu kodni skrinshot qiling va kassirga ko‘rsating</div><div class="small" id="fl" style="font-weight:700"></div></div></div>';
     el("i").textContent = ICHIMLIK.test(r.sovga) ? "☕" : /blin/i.test(r.sovga) ? "🥞" : "🎁";
     el("t").textContent = "Siz " + r.sovga + " yutib oldingiz!";
     el("k").textContent = r.kod;
+    if (r.filial) el("fl").textContent = "Sovg‘a beriladigan joy: " + r.filial;
     keyingi(r);
   } else if (r.holat === "QAYTA") {
     box.innerHTML = p + '<div class="icon">🍀</div><h2>Yana bir imkoniyat!</h2><p class="nima">Barabanni yana bir marta aylantiring</p><button id="yana">Davom etish</button></div>';
@@ -293,7 +308,7 @@ function kassa() {
       else {
         yoz("✅ " + r.sovga);
         const t = document.createElement("p"), b = document.createElement("button");
-        t.textContent = "Mijoz raqami: " + r.telefon;
+        t.textContent = (r.filial ? r.filial + ". " : "") + "Mijoz raqami: " + r.telefon;
         b.textContent = "Sovg‘a berildi";
             b.onclick = async () => {
           b.disabled = true;
