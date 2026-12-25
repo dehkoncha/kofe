@@ -190,17 +190,11 @@ function aylan(r, tugadi) {
     setTimeout(tugadi, 900);
   })(bosh);
 }
-// "bugun 18:20" yoki "ertaga 09:05"
-function qachon(ms) {
-  const d = new Date(Date.now() + ms + 60000), b = new Date(), e = new Date(Date.now() + 86400000);
-  const kun = d.toDateString() === b.toDateString() ? "bugun" : d.toDateString() === e.toDateString() ? "ertaga" : String(d.getDate()).padStart(2, "0") + "." + String(d.getMonth() + 1).padStart(2, "0");
-  return kun + " soat " + String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0") + " dan keyin";
-}
 function keyingi(r) {
   if (!r.qoldi) return;
   const p = document.createElement("p");
   p.className = "small";
-  p.textContent = "Keyingi urinish: " + qachon(r.qoldi);
+  p.textContent = "Keyingi urinish: ertaga";
   box.firstChild.append(p);
 }
 function filialTanla(olinmagan) {
@@ -238,7 +232,7 @@ function baraban(qayta, olinmagan) {
     try { r = await server({ amal: "aylantir", telefon: tel, qurilma: QURILMA, filial: FILIAL }); }
     catch (x) { return xato(sabab(x)); }
     if (r.holat === "RAQAM_XATO") return xato("Raqam noto‘g‘ri. Tekshirib, qayta yozing.");
-    if (r.holat === "BAND") return xato("Bu raqam bilan o‘ynalgan. Yana urinish: " + qachon(r.qoldi));
+    if (r.holat === "BAND") return xato("Bu raqam bilan bugun o‘ynalgan. Ertaga yana keling!");
     xotira.yoz("dk_oynadi", "1");
     if (!r.yangi) return natija(r);
     el("wheel").scrollIntoView({ block: "center", behavior: "smooth" });
