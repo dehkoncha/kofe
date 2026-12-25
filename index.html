@@ -254,7 +254,7 @@ function korsat(r, yangi) {
   if (r.holat === "YUTDI") {
     box.innerHTML = p + '<div class="icon" id="i"></div><h2>Tabriklaymiz!</h2><p class="nima" id="t"></p><p class="kutyapti">Sizni Dehkonchada sovg‘angiz kutyapti!</p>' +
       '<div class="ticket"><div class="code" id="k"></div><div class="small">Shu kodni skrinshot qiling va kassirga ko‘rsating</div><div class="small" id="fl" style="font-weight:700"></div></div></div>';
-    el("i").textContent = ICHIMLIK.test(r.sovga) ? "☕" : /blin/i.test(r.sovga) ? "🥞" : "🎁";
+    el("i").textContent = ICHIMLIK.test(r.sovga) ? "☕" : /xurasan/i.test(r.sovga) ? "🥐" : "🎁";
     el("t").textContent = "Siz " + r.sovga + " yutib oldingiz!";
     el("k").textContent = r.kod;
     if (r.filial) el("fl").textContent = "Sovg‘a beriladigan joy: " + r.filial;
