@@ -99,6 +99,7 @@ if (!QURILMA) {
 }
 
 // "Sirli so'z" tushganda chiqadigan iliq so'zlar. Xohlagancha o'zgartiring
+const ICHIMLIK = /kofe|kap+uch?in|cap+uc|latte/i; // bular stakandan chiqadi
 const SOZLAR = ["Siz Dehkonchaning eng yaxshi mijozisiz!", "Bugun kuningiz kofedek xushbo‘y o‘tsin!", "Tabassumingiz bugungi eng yaxshi sovg‘a!"];
 
 for (let i = 0; i < 45; i++) {
@@ -168,7 +169,7 @@ function barabanSvg() {
     '<g transform="translate(0 -13)"><g id="pin"><path d="M3-157c-6-16-26-34-26-58a26 26 0 0 1 52 0c0 24-20 42-26 58z" opacity=".35"/><path d="M0-164c-6-16-26-34-26-58a26 26 0 0 1 52 0c0 24-20 42-26 58z" fill="url(#gp)" stroke="#7a0705"/><circle cy="-222" r="10" fill="url(#gs)" stroke="#5e3b0a"/></g></g></svg></div>';
 }
 function sektor(r) {
-  const s = r.holat === "QAYTA" ? 3 : r.holat !== "YUTDI" ? 1 : /kofe/i.test(r.sovga) ? 0 : 2;
+  const s = r.holat === "QAYTA" ? 3 : r.holat !== "YUTDI" ? 1 : ICHIMLIK.test(r.sovga) ? 0 : 2;
   return s + (Math.random() < .5 ? 4 : 0);
 }
 // Sekin to'xtaydi, ko'rsatkich mixlarga urilib titraydi
@@ -234,7 +235,7 @@ function baraban(qayta, olinmagan) {
 // ===== NATIJA =====
 function ochil(r) {
   if (sokin) return korsat(r, false);
-  const stakan = r.holat === "YUTMADI" || (r.holat === "YUTDI" && /kofe/i.test(r.sovga));
+  const stakan = r.holat === "YUTMADI" || (r.holat === "YUTDI" && ICHIMLIK.test(r.sovga));
   box.innerHTML = '<div class="sahna" aria-hidden="true">' + (stakan
     ? '<div class="karta">?</div><svg class="stakan" viewBox="0 0 210 250"><defs><linearGradient id="st" x1="0" x2="1"><stop stop-color="#8f0a07"/><stop offset=".3" stop-color="#f0281e"/><stop offset=".7" stop-color="#cf140e"/><stop offset="1" stop-color="#7a0705"/></linearGradient><linearGradient id="kr" x1="0" x2="1"><stop stop-color="#d9c39b"/><stop offset=".35" stop-color="#fffaf0"/><stop offset="1" stop-color="#cbb287"/></linearGradient></defs><path d="M8 10h194l-26 226q-1 10-12 10h-118q-11 0-12-10z" fill="url(#st)"/><path d="M15 70h180l-12 104h-156z" fill="url(#kr)"/><rect x="2" y="2" width="206" height="13" rx="6.500" fill="#fbeed3"/><image href="' + el("logo").src + '" x="37" y="84" width="136" height="76"/></svg>'
     : '<div class="env"><div class="orqa"></div><div class="karta">?</div><div class="old"></div><div class="qopqoq"></div><div class="muhr"></div></div>') + '</div>';
@@ -245,7 +246,7 @@ function korsat(r, yangi) {
   if (r.holat === "YUTDI") {
     box.innerHTML = p + '<div class="icon" id="i"></div><h2>Tabriklaymiz!</h2><p class="nima" id="t"></p><p class="kutyapti">Sizni Dehkonchada sovg‘angiz kutyapti!</p>' +
       '<div class="ticket"><div class="code" id="k"></div><div class="small">Shu kodni skrinshot qiling va kassirga ko‘rsating</div></div></div>';
-    el("i").textContent = /kofe/i.test(r.sovga) ? "☕" : "🎁";
+    el("i").textContent = ICHIMLIK.test(r.sovga) ? "☕" : /blin/i.test(r.sovga) ? "🥞" : "🎁";
     el("t").textContent = "Siz " + r.sovga + " yutib oldingiz!";
     el("k").textContent = r.kod;
     keyingi(r);
@@ -253,8 +254,8 @@ function korsat(r, yangi) {
     box.innerHTML = p + '<div class="icon">🍀</div><h2>Yana bir imkoniyat!</h2><p class="nima">Barabanni yana bir marta aylantiring</p><button id="yana">Davom etish</button></div>';
     el("yana").onclick = () => baraban(true);
   } else {
-    box.innerHTML = p + '<h2 id="t"></h2><p class="nima" id="x"></p></div>';
-    el("t").textContent = SOZLAR[Math.floor(Math.random() * SOZLAR.length)];
+    box.innerHTML = p + '<div class="icon">❤️</div><h2 id="t" style="font-size:23px;line-height:1.35"></h2><p class="nima" id="x" style="font-size:16px"></p></div>';
+    el("t").textContent = r.soz || SOZLAR[Math.floor(Math.random() * SOZLAR.length)];
     el("x").textContent = r.xabar;
     keyingi(r);
   }
